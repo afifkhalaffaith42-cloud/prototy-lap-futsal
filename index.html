@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Booking Lapangan Futsal — Simple & Keren</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --glass: rgba(255,255,255,0.04);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:url('file:///C:/Users/ACER%20NITRO/Downloads/portrait-young-man-playing-football.jpg') center/cover fixed no-repeat;color:#e6eef6;margin:0;padding:36px;}
+    .wrap{max-width:1100px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;color:#021124}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    @media (max-width:1100px){.grid{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start} .logo{width:48px;height:48px}}
+
+    .card{background:linear-gradient(180deg,var(--card),#071428);border-radius:var(--radius);padding:18px;box-shadow:0 6px 30px rgba(2,6,23,0.6);}
+
+    /* left: booking UI */
+    .ribbon{display:flex;gap:8px;margin-bottom:12px}
+    .ribbon button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+    .ribbon button.active{background:linear-gradient(90deg,var(--accent),#7c3aed);color:#021124;border:none}
+
+    .courts{display:flex;gap:8px;margin-bottom:14px}
+    .court{flex:1;padding:10px;border-radius:10px;background:var(--glass);text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.03)}
+    .court.selected{outline:2px solid rgba(6,182,212,0.12);box-shadow:0 6px 18px rgba(7,20,40,0.6);}
+
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input,select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+
+    /* more compact times grid for many slots */
+    .times{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+    @media (max-width:900px){.times{grid-template-columns:repeat(3,1fr)}}
+    .slot{padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+    .slot.booked{opacity:0.4;cursor:not-allowed;text-decoration:line-through}
+    .slot.selected{background:linear-gradient(90deg,var(--accent),#7c3aed);color:#021124;border:none}
+
+    .summary{display:flex;flex-direction:column;gap:8px}
+    .btn{display:inline-block;padding:12px 16px;border-radius:12px;background:var(--accent);color:#021124;font-weight:600;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+
+    /* right: info */
+    .info h3{margin:0 0 6px 0}
+    .meta{display:flex;gap:8px;flex-wrap:wrap}
+    .meta .chip{padding:8px 10px;border-radius:999px;background:rgba(255,255,255,0.03);font-size:13px}
+
+    footer{margin-top:20px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* modal */
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.6);visibility:hidden;opacity:0;transition:all .18s}
+    .modal.show{visibility:visible;opacity:1}
+    .modal .box{width:420px;background:linear-gradient(180deg,#071124,#0b1a2a);padding:20px;border-radius:14px}
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">FT</div>
+        <div>
+          <h1>Booking Lapangan Futsal</h1>
+          <p class="lead">Simple, cepat, dan responsive — cobain deh!</p>
+        </div>
+      </div>
+      <div class="lead">Slot & Harga realtime • Tanpa backend (demo)</div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+    
+        <div class="courts" id="courts">
+          <div class="court selected" data-court="A">Lapangan A</div>
+          <div class="court" data-court="B">Lapangan B</div>
+          <div class="court" data-court="C">Lapangan C</div>
+        </div>
+
+        <div class="form">
+          <label for="date">Pilih Tanggal</label>
+          <input id="date" type="date" />
+
+          <div style="display:flex;gap:12px;margin-top:12px">
+            <div style="flex:1">
+              <label for="duration">Durasi (jam)</label>
+              <select id="duration">
+                <option value="0.5">0.5 jam</option>
+                <option value="1">1 jam</option>
+                <option value="1.5">1.5 jam</option>
+                <option value="2">2 jam</option>
+                <option value="2.5">2.5 jam</option>
+                <option value="3">3 jam</option>
+                <option value="4">4 jam</option>
+              </select>
+            </div>
+            <!-- players removed as requested -->
+          </div>
+
+          <label style="margin-top:12px">Pilih Jam (lebih banyak pilihan)</label>
+          <div class="times" id="times"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">
+            <button class="btn ghost" id="reset">Reset</button>
+            <button class="btn" id="book">Book Sekarang</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card info">
+        <h3>Ringkasan Pemesanan</h3>
+        <div class="summary">
+          <div><strong>Lapangan:</strong> <span id="sum-court">A</span></div>
+          <div><strong>Tanggal:</strong> <span id="sum-date">-</span></div>
+          <div><strong>Jam:</strong> <span id="sum-time">-</span></div>
+          <div><strong>Durasi:</strong> <span id="sum-duration">0.5 jam</span></div>
+          <div><strong>Harga:</strong> <span id="sum-price">Rp 0</span></div>
+          <div class="meta">
+            <div class="chip">Midnight promo: -10% setiap Rabu</div>
+            <div class="chip">Sisa slot: 10 </div>
+          </div>
+        </div>
+        <hr style="margin:12px 0;border-color:rgba(255,255,255,0.03)" />
+      </aside>
+    </div>
+
+    <footer>
+      Dibuat dengan cepat • Mau fitur tambahan? Chat aja.
+    </footer>
+  </div>
+
+  <!-- modal -->
+  <div class="modal" id="modal">
+    <div class="box">
+      <h3 id="modal-title">Konfirmasi Booking</h3>
+      <p id="modal-body">Detail booking akan tampil di sini.</p>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button class="btn ghost" id="modal-cancel">Batal</button>
+        <button class="btn" id="modal-ok">Konfirmasi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // generate time slots every 30 minutes from 08:00 to 22:30
+    function generateSlots(startHour = 8, endHour = 22, stepMinutes = 30) {
+      const slots = [];
+      for (let h = startHour; h <= endHour; h++) {
+        for (let m = 0; m < 60; m += stepMinutes) {
+          const hh = String(h).padStart(2, '0');
+          const mm = String(m).padStart(2, '0');
+          const time = `${hh}:${mm}`;
+          // avoid adding 22:30 when endHour==22 and m==30 -> keep it (up to 22:30)
+          slots.push(time);
+        }
+      }
+      // if endHour+0.5 exists remove times beyond 22:30 if any; our loop produces up to endHour:30
+      return slots;
+    }
+
+    const baseSlots = generateSlots(8,22,30); // 08:00 .. 22:30
+    const courtsEl = document.getElementById('courts');
+    const timesEl = document.getElementById('times');
+    const dateEl = document.getElementById('date');
+    const durationEl = document.getElementById('duration');
+    const sumCourt = document.getElementById('sum-court');
+    const sumDate = document.getElementById('sum-date');
+    const sumTime = document.getElementById('sum-time');
+    const sumDuration = document.getElementById('sum-duration');
+    const sumPrice = document.getElementById('sum-price');
+    const leftSlot = document.getElementById('left-slot');
+
+    const modal = document.getElementById('modal');
+    const modalBody = document.getElementById('modal-body');
+
+    let booked = {}; // { '2025-12-05_A': ['18:00'] }
+
+    function money(n){return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+
+    function renderSlots(){
+      timesEl.innerHTML = '';
+      baseSlots.forEach(t=>{
+        const div = document.createElement('div');
+        div.className='slot';
+        div.textContent = t;
+        div.dataset.time = t;
+        const key = getKey();
+        const isBooked = key && booked[key] && booked[key].includes(t);
+        if(isBooked) div.classList.add('booked');
+        div.addEventListener('click', ()=>{
+          if(div.classList.contains('booked')) return;
+          document.querySelectorAll('.slot').forEach(s=>s.classList.remove('selected'));
+          div.classList.add('selected');
+          updateSummary();
+        });
+        timesEl.appendChild(div);
+      });
+      updateLeftSlot();
+    }
+
+    function getSelectedCourtEl(){return document.querySelector('.court.selected')}
+    function getKey(){
+      const d = dateEl.value; const c = getSelectedCourtEl()?.dataset.court;
+      if(!d || !c) return null; return d + '_' + c;
+    }
+
+    function updateSummary(){
+      const court = getSelectedCourtEl()?.dataset.court || 'A';
+      sumCourt.textContent = 'Lapangan ' + court;
+      sumDate.textContent = dateEl.value || '-';
+      const time = document.querySelector('.slot.selected')?.dataset.time || '-';
+      sumTime.textContent = time;
+      sumDuration.textContent = durationEl.value + ' jam';
+      // price formula: 120k per jam (support half-hour => 60k per 0.5 jam)
+      const pricePerHalf = 60000;
+      const halves = Math.round(parseFloat(durationEl.value) * 2); // 0.5 ->1, 1 ->2 ...
+      let price = pricePerHalf * halves;
+      const dt = dateEl.value ? new Date(dateEl.value) : null;
+      if(dt && dt.getDay() === 3) price = Math.round(price * 0.9); // Wednesday promo
+      sumPrice.textContent = money(price);
+    }
+
+    function updateLeftSlot(){
+      const key = getKey();
+      if(!key){leftSlot.textContent='—';return}
+      const total = baseSlots.length;
+      const taken = booked[key]? booked[key].length : 0;
+      leftSlot.textContent = (total - taken) + ' dari ' + total;
+    }
+
+    // init
+    // load saved
+    try{ const s = localStorage.getItem('booked_demo'); if(s) booked = JSON.parse(s);}catch(e){}
+    renderSlots();
+    updateSummary();
+
+    // court selection
+    courtsEl.addEventListener('click', e=>{
+      const el = e.target.closest('.court');
+      if(!el) return;
+      document.querySelectorAll('.court').forEach(c=>c.classList.remove('selected'));
+      el.classList.add('selected');
+      renderSlots(); updateSummary();
+    });
+
+    dateEl.addEventListener('change', ()=>{renderSlots(); updateSummary()});
+    durationEl.addEventListener('change', updateSummary);
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      document.querySelectorAll('.slot').forEach(s=>s.classList.remove('selected'));
+      dateEl.value = '';
+      durationEl.value = '0.5';
+      document.querySelectorAll('.court').forEach((c,i)=>{c.classList.toggle('selected', i===0)});
+      renderSlots(); updateSummary();
+    });
+
+    document.getElementById('book').addEventListener('click', ()=>{
+      const key = getKey();
+      const time = document.querySelector('.slot.selected')?.dataset.time;
+      if(!key || !time){
+        modalBody.textContent = 'Isi tanggal, pilih lapangan, dan pilih jam dulu.';
+        modal.classList.add('show'); return;
+      }
+      modalBody.innerHTML = `Konfirmasi: <br><strong>${key.replace('_',' • ')}</strong> jam <strong>${time}</strong> (durasi ${durationEl.value} jam).<br>Lanjutkan?`;
+      modal.classList.add('show');
+    });
+
+    document.getElementById('modal-cancel').addEventListener('click', ()=>modal.classList.remove('show'));
+    document.getElementById('modal-ok').addEventListener('click', ()=>{
+      const key = getKey();
+      const time = document.querySelector('.slot.selected')?.dataset.time;
+      if(!booked[key]) booked[key] = [];
+      booked[key].push(time);
+      localStorage.setItem('booked_demo', JSON.stringify(booked));
+      modal.classList.remove('show');
+      renderSlots(); updateSummary();
+      alert('Berhasil! Booking tersimpan sementara di browser.');
+    });
+
+    // prefill today's date and limit to 90 days ahead
+    const today = new Date();
+    const isoToday = today.toISOString().slice(0,10);
+    const maxDate = new Date(today.getTime() + 90*24*60*60*1000).toISOString().slice(0,10);
+    dateEl.min = isoToday;
+    dateEl.max = maxDate;
+  </script>
+</body>
+</html>
